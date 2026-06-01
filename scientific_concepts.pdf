@@ -1,0 +1,40 @@
+# Scientific & Mathematical Reference Guide
+**For Academic Presentation**
+
+This document details the actual astrophysics concepts and mathematical formulas implemented in the simulation's code. Use this to explain to your professor exactly how the code reflects real-world solar physics.
+
+---
+
+## 1. Magnetic Dipole Field Geometry (Earth's Shield)
+**Script:** `AdvancedMagnetosphere.cs`
+**Concept:** The Earth's magnetic field in a vacuum resembles a perfect dipole magnet.
+**The Math:** We mathematically plotted the magnetic field lines using the standard spherical coordinate equation for a dipole: 
+`r = R * sin²(θ)`
+In the code, this is executed by iterating the angle `theta` from the North Pole to the South Pole, and calculating Cartesian `(x, y, z)` coordinates. This ensures the field lines emerge exactly from the magnetic poles and bow outwards at the equator naturally, rather than relying on an imported 3D mesh.
+
+## 2. Solar Flux Ropes & Magnetic Reconnection
+**Script:** `CME_MagneticLoops.cs`
+**Concept:** CMEs are essentially massive, twisted bundles of magnetic fields (flux ropes) that erupt from sunspots.
+**The Math:** To simulate the continuous stretching of these flux ropes through space, we used **3D Quadratic Bezier Curves**. By using the sunspots as anchor points and dragging the "Apex" (control point) toward Earth at a calculated `travelSpeed`, the loops dynamically stretch and warp according to Bezier interpolation, perfectly mimicking the expansion of a plasma cloud.
+
+## 3. Magnetopause & Bow Shock Deflection (Plasma Fluid Dynamics)
+**Script:** `CME_MagneticLoops.cs`
+**Concept:** When solar plasma hits Earth's magnetic field, it doesn't pass straight through. It hits the "Bow Shock" and is forced to flow *around* the magnetosphere (the magnetopause).
+**The Math:** To simulate fluid dynamics without melting the CPU, we implemented a **3D Radial Repulsion Field**. As the CME bezier points approach Earth, the script calculates the `Vector3.Distance` to Earth. If a point enters the "bow shock radius," we apply a repelling vector radiating outward from Earth. This forces the straight lines to physically bend, drape, and bulge around the Earth, exactly mimicking solar wind deflection.
+
+## 4. Magnetotail Stretching & The X-Point (Dungey Cycle)
+**Script:** `AdvancedMagnetosphere.cs`
+**Concept:** When a CME compresses the dayside of Earth, the nightside magnetic field lines are dragged backward by the solar wind, stretching into a long "magnetotail." Eventually, they pinch together so tightly that they snap and reconnect (forming an "X-Point").
+**The Math:** We engineered a custom **"Sweep and Pinch" algorithm**. 
+*   **Dayside/Nightside Detection:** We use the **Vector Dot Product** (`Vector3.Dot(dirFromEarth, windDir)`) to mathematically determine if a point on a field line is facing the sun or facing away.
+*   **The Pinch:** Nightside lines are pushed backward based on `solarWindPressure`. To simulate the X-Point pinch, we calculate the line's distance from the center axis and apply an exponential taper (`Mathf.Pow(normalizedDist, 1.5f)`), forcing all the tail lines to converge into a single sharp point behind the Earth before they break.
+
+## 5. Auroral Oval Excitation
+**Script:** `AdvancedMagnetosphere.cs` & `CMEDynamics.cs`
+**Concept:** Auroras do not typically happen at the exact moment the CME hits the dayside shield. They happen *after* the magnetotail stretches, snaps, and slingshots highly energized particles back down the magnetic field lines into the North and South poles (the ionosphere).
+**The Physics Logic:** We built a **5-Step State Machine** (`Calm` → `Breaking` → `Reconnecting` → `Regaining`). The Neon Green Auroras in the simulation are strictly linked to the `Regaining` state. When the "X-Point" breaks and the field lines snap back to Earth, that specific release of magnetic tension mathematically triggers the lights at the poles, ensuring physically accurate timing.
+
+## 6. Magnetic Tension and Elasticity (Cubic Easing)
+**Script:** `AdvancedMagnetosphere.cs`
+**Concept:** Magnetic fields behave somewhat like rubber bands; when they snap and reconnect, they violently but smoothly snap back into their lowest-energy state (a calm dipole).
+**The Math:** To prevent the 3D lines from jittering violently when the state changes, we implemented an **Elastic Easing Interpolator**. In the `ForceRegain()` method, we lock the peak `solarWindPressure` and ease it back to zero using `Mathf.Lerp` combined with `Mathf.Pow(..., 3f)`. This cubic curve perfectly models the rapid-then-smooth deceleration of magnetic tension releasing.

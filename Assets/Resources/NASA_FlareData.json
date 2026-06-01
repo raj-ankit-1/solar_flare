@@ -1,0 +1,9 @@
+{
+  "flares": [
+    { "flareID": "FL-01", "classType": "X2.2", "latitude": 15.0, "longitude": -30.0 },
+    { "flareID": "FL-02", "classType": "M5.1", "latitude": -25.0, "longitude": 45.0 },
+    { "flareID": "FL-03", "classType": "C3.4", "latitude": 10.0, "longitude": 120.0 },
+    { "flareID": "FL-04", "classType": "X1.1", "latitude": 5.0, "longitude": -80.0 },
+    { "flareID": "FL-05", "classType": "M2.0", "latitude": -40.0, "longitude": -150.0 }
+  ]
+}
